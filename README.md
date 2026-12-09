@@ -13,6 +13,17 @@ It prints two addresses. Open the **iPhone / iPad** one (something like `http://
 
 The Mac has to be awake with `server.py` running for the phone to load it. The first load takes 10 to 20 seconds while it pulls feeds, then it refreshes every 10 minutes. No installs needed (standard-library Python 3.9+). Use `python3 server.py --local` to keep it on the Mac only.
 
+## What's on it
+
+- **Now:** Santa Monica weather (or your location) plus clocks for LA, London, New Delhi and Tokyo. Tap the weather for the 6-day forecast.
+- **Markets:** S&P 500, Apple, Reliance, Sensex with today's move. Tap for day and 52-week ranges plus market headlines. Quotes come from Yahoo Finance and can be up to 15 minutes old.
+- **Sports:** Dodgers and Man United (last result, next game, Premier League table) and F1 (next race, last winner, standings). Scores from ESPN.
+- **News:** Top Global, India, Delhi, USA, California, Los Angeles. Local tiles need 2+ outlets, everything else 3+ (adjustable).
+- **Your interests:** Geopolitics, Science & Tech, Climate & Disasters.
+- **Fun fact:** "On this day" from Wikipedia.
+
+Change markets or teams in `sources.json` (`markets`, `teams`), push, and the next build picks them up.
+
 ## Using it
 
 - **Ticker** along the top shows the highest-ranked confirmed stories. Tap one to open it; touch to pause.

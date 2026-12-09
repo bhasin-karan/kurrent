@@ -113,12 +113,18 @@ def fetch_team(team, status):
             games += _parse_events(_json(u), team["espn_id"])
         except Exception as e:
             errors.append(f"{type(e).__name__}: {e}")
-    upcoming = [g for g in games if g["state"] in ("pre", "in")]
-    if not upcoming and team["sport"] == "baseball":
-        try:  # offseason: look at next year's schedule
-            games += _parse_events(_json(f"{base}/schedule?season={year + 1}"), team["espn_id"])
-        except Exception:
-            pass
+    if team["sport"] == "baseball":
+        if not any(g["state"] in ("pre", "in") for g in games):
+            try:  # offseason: next year's schedule
+                games += _parse_events(_json(f"{base}/schedule?season={year + 1}"), team["espn_id"])
+            except Exception:
+                pass
+        if not any(g["state"] == "post" for g in games):
+            for q in (f"season={year}&seasontype=3", f"season={year}&seasontype=2"):
+                try:  # last results from this season (postseason first)
+                    games += _parse_events(_json(f"{base}/schedule?{q}"), team["espn_id"])
+                except Exception:
+                    pass
     # dedupe by date+opponent, sort
     seen, uniq = set(), []
     for g in sorted(games, key=lambda g: g["date"] or ""):
@@ -157,7 +163,67 @@ def fetch_team(team, status):
 
 # ---------------------------------------------------------------- F1 (Jolpica, the Ergast successor)
 
+def _espn_f1(team):
+    E = "https://site.api.espn.com/apis/site/v2/sports/racing/f1"
+    out = {"id": team["id"], "name": team["name"], "short": team["short"], "color": team["color"],
+           "keywords": team["keywords"], "kind": "f1", "next": None, "last": None, "standings": None, "season_over": False}
+    sb = _json(f"{E}/scoreboard")
+    now = datetime.now(timezone.utc).isoformat()[:16]
+    cal = (sb.get("leagues") or [{}])[0].get("calendar", [])
+    clean = lambda n: (n or "").replace("Qatar Airways ", "").replace("Etihad Airways ", "").replace("Formula 1 ", "")
+    upcoming = [c for c in cal if (c.get("endDate") or "") > now]
+    if upcoming:
+        c = upcoming[0]
+        out["next"] = {"name": clean(c.get("label")), "date": c.get("startDate"), "circuit": None, "place": ""}
+    else:
+        out["season_over"] = True
+        try:
+            nxt = (_json(f"{E}/scoreboard?dates={datetime.now(LA).year + 1}").get("leagues") or [{}])[0].get("calendar", [])
+            fut = [c for c in nxt if (c.get("endDate") or "") > now]
+            if fut:
+                out["next"] = {"name": clean(fut[0].get("label")), "date": fut[0].get("startDate"), "circuit": None, "place": ""}
+        except Exception:
+            pass
+    for ev in sb.get("events", []):
+        race = next((c for c in ev.get("competitions", []) if (c.get("type") or {}).get("abbreviation") == "Race"), None)
+        circ = ev.get("circuit") or {}
+        place = ", ".join(x for x in [(circ.get("address") or {}).get("city"), (circ.get("address") or {}).get("country")] if x)
+        if race and ((race.get("status") or {}).get("type") or {}).get("completed"):
+            comps = sorted(race.get("competitors", []), key=lambda c: c.get("order") or 99)
+            out["last"] = {"name": clean(ev.get("name")), "date": race.get("date"), "circuit": circ.get("fullName"), "place": place,
+                           "podium": [{"pos": str(c.get("order")), "driver": (c.get("athlete") or {}).get("displayName"),
+                                       "team": (c.get("vehicle") or {}).get("manufacturer") or ""} for c in comps[:3]]}
+        elif race and out["next"] and clean(ev.get("name")) == out["next"]["name"]:
+            out["next"].update({"date": race.get("date") or out["next"]["date"], "circuit": circ.get("fullName"), "place": place})
+    try:
+        st = _json("https://site.api.espn.com/apis/v2/sports/racing/f1/standings")
+        kids = st.get("children") or [st]
+        drivers = next((k for k in kids if "driver" in (k.get("name") or k.get("abbreviation") or "").lower()), kids[0])
+        rows = []
+        for e in drivers.get("standings", {}).get("entries", [])[:10]:
+            stats = {x.get("name"): x.get("displayValue", x.get("value")) for x in e.get("stats", [])}
+            who = e.get("athlete") or e.get("team") or {}
+            rows.append({"rank": int(float(stats.get("rank") or len(rows) + 1)), "team": who.get("displayName") or who.get("name"),
+                         "points": stats.get("championshipPts") or stats.get("points"), "sub": None})
+        if rows:
+            out["standings"] = {"title": f'{datetime.now(LA).year} Drivers', "rows": rows}
+    except Exception:
+        pass
+    return out
+
+
 def fetch_f1(team, status):
+    try:
+        out = _espn_f1(team)
+        if out["next"] or out["last"]:
+            status.append(_status("F1 (ESPN)", True, 1))
+            return out
+    except Exception as e:
+        status.append(_status("F1 (ESPN)", False, 0, f"{type(e).__name__}: {e}"))
+    return _jolpica_f1(team, status)
+
+
+def _jolpica_f1(team, status):
     J = "https://api.jolpi.ca/ergast/f1"
     out = {"id": team["id"], "name": team["name"], "short": team["short"], "color": team["color"],
            "keywords": team["keywords"], "kind": "f1", "next": None, "last": None, "standings": None, "season_over": False}
