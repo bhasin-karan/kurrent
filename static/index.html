@@ -548,8 +548,10 @@
         c.append(el("div", "main", d.next.name));
         const r = el("div", "row"); r.append(el("span", "lbl", d.season_over ? "Opener" : "Next"), el("b", null, fmtWhen(d.next.date, { weekday: "short", month: "short", day: "numeric" })), el("span", null, relDays(d.next.date))); c.append(r);
       }
+      if (!d.next && d.season_over) { const r = el("div", "row"); r.append(el("span", "lbl", "Next"), el("span", null, "Next season's calendar not out yet")); c.append(r); }
       if (d.last && d.last.podium && d.last.podium[0]) { const r = el("div", "row"); r.append(el("span", "lbl", "Last"), el("b", null, d.last.podium[0].driver), el("span", null, "won " + (d.last.name || "").replace(" Grand Prix", " GP"))); c.append(r); }
-      if (d.standings && d.standings.rows[0]) { const r = el("div", "row"); r.append(el("span", "lbl", "Leader"), el("b", null, d.standings.rows[0].team), el("span", null, d.standings.rows[0].points + " pts")); c.append(r); }
+      if (!d.next) { c.append(el("div", "main", d.season_over ? "Season complete" : "No race scheduled")); }
+      if (d.standings && d.standings.rows[0]) { const r = el("div", "row"); r.append(el("span", "lbl", d.season_over ? "Champ" : "Leader"), el("b", null, d.standings.rows[0].team), el("span", null, d.standings.rows[0].points + " pts")); c.append(r); }
     } else {
       const g = d.live || d.recent[0];
       if (d.live) hd.append(el("span", "badge", "LIVE"));
