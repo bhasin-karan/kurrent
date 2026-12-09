@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Current">
+<meta name="apple-mobile-web-app-title" content="Kurrent">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="color-scheme" content="dark">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Current</title>
+<title>Kurrent</title>
 <style>
   :root {
     --bg: #0b0b0d; --surface: #151518; --surface-2: #1e1e22; --surface-3: #2a2a30; --line: rgba(255,255,255,.08);
@@ -35,7 +35,27 @@
 
   /* ---------- top bar + ticker */
   .top { position: sticky; top: 0; z-index: 10; background: rgba(11,11,13,.84); -webkit-backdrop-filter: saturate(160%) blur(20px); backdrop-filter: saturate(160%) blur(20px); border-bottom: 1px solid var(--line); padding-top: var(--sat); }
-  .banner { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 calc(var(--pad) + var(--sar)) 0 calc(var(--pad) + var(--sal)); }
+  .banner { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 48px; padding: 5px calc(var(--pad) + var(--sar)) 0 calc(var(--pad) + var(--sal)); }
+  .dw { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--text-2); white-space: nowrap; min-width: 0; }
+  .dw .wxb { border: 0; background: none; padding: 0; cursor: pointer; color: var(--text); font-size: 13px; display: inline-flex; gap: 4px; align-items: baseline; }
+  .dw .wxb small { color: var(--text-2); font-size: 13px; }
+  .info { order: 5; flex-basis: 100%; display: flex; justify-content: space-between; align-items: center; height: 30px; white-space: nowrap; font-size: 13px; color: var(--text-2); }
+  .info > span { display: inline-flex; align-items: baseline; gap: 4px; }
+  .info i.sep { width: 1px; height: 11px; background: rgba(255,255,255,.16); align-self: center; flex: none; }
+  .info b { color: var(--text); font-weight: 600; }
+  sup.d { font-size: 9px; font-weight: 700; color: var(--text-3); margin-left: 1px; }
+  .status { display: none; }
+  .ap-s { display: none; }
+  @media (max-width: 520px) { .dw .place { display: none; } .ap-l { display: none; } .ap-s { display: inline; } .brand { font-size: 20px; } }
+  @media (max-width: 360px) { .info { font-size: 11px; } .info i.sep { display: none; } .dw .dt { display: none; } }
+  @media (min-width: 600px) { .status { display: block; } .info { justify-content: flex-start; } .info i.sep { margin: 0 10px; } }
+  @media (min-width: 980px) {
+    .banner { flex-wrap: nowrap; height: 52px; padding-top: 0; }
+    .dw { margin-left: auto; }
+    .dw::after { content: ""; width: 1px; height: 11px; background: rgba(255,255,255,.16); margin-left: 4px; align-self: center; }
+    .info { order: 0; flex: none; flex-basis: auto; margin-right: auto; height: auto; }
+    .banner .grow { display: none; }
+  }
   .brand { display: flex; align-items: center; gap: 8px; font: 700 21px/1 var(--round); letter-spacing: -.02em; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse 2.4s infinite; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,69,58,.55); } 70% { box-shadow: 0 0 0 8px rgba(255,69,58,0); } 100% { box-shadow: 0 0 0 0 rgba(255,69,58,0); } }
@@ -58,22 +78,6 @@
 
   main { padding: 14px calc(var(--pad) + var(--sar)) calc(30px + var(--sab)) calc(var(--pad) + var(--sal)); max-width: 1400px; margin: 0 auto; }
   .ptr { height: 0; overflow: hidden; display: grid; place-items: center; color: var(--text-3); font-size: 13px; transition: height .2s; }
-
-  /* ---------- now strip: weather + clocks */
-  .now { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 4px; }
-  .now::-webkit-scrollbar { display: none; }
-  .now > * { scroll-snap-align: start; }
-  @media (min-width: 700px) { .now { grid-auto-flow: row; grid-template-columns: 1.6fr repeat(4, 1fr); overflow: visible; margin: 0; padding: 2px 0 4px; } }
-  .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 13px; min-height: 84px; display: flex; flex-direction: column; justify-content: space-between; }
-  .wx { grid-column: span 2; min-width: 236px; cursor: pointer; flex-direction: row; align-items: center; gap: 12px; background: linear-gradient(135deg, #1b2a44, #151518 70%); }
-  @media (min-width: 700px) { .wx { grid-column: auto; min-width: 0; } }
-  .wx .ico { font-size: 38px; line-height: 1; }
-  .wx .t { font: 600 32px/1 var(--round); letter-spacing: -.02em; }
-  .wx .d { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.35; }
-  .clk .city { font-size: 12px; color: var(--text-2); display: flex; justify-content: space-between; gap: 6px; }
-  .clk .tm { font: 600 24px/1.1 var(--round); letter-spacing: -.02em; }
-  .clk .tm small { font-size: 13px; font-weight: 600; color: var(--text-2); margin-left: 2px; }
-  .clk .day { font-size: 11px; color: var(--text-3); }
 
   /* ---------- sections */
   .sec-h { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 10px; }
@@ -239,8 +243,10 @@
 <body>
 <div class="top">
   <div class="banner">
-    <div class="brand"><span class="dot" aria-hidden="true"></span>Current</div>
+    <div class="brand"><span class="dot" aria-hidden="true"></span>Kurrent</div>
     <div class="status" id="status">Loading</div>
+    <div class="dw" id="dw" aria-label="Date and weather"></div>
+    <div class="info" id="info" aria-label="World clocks"></div>
     <div class="grow"></div>
     <button class="iconbtn" id="refresh" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
     <button class="iconbtn" id="customize" type="button" aria-label="Customize"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
@@ -250,7 +256,6 @@
 
 <main id="main">
   <div class="ptr" id="ptr">Release to refresh</div>
-  <div class="now" id="now"></div>
   <div id="sections"><div class="skel" style="margin-top:26px"></div><div class="skel" style="margin-top:12px"></div></div>
   <button class="edit" id="edit2" type="button">Edit what you see</button>
   <p class="foot" id="foot"></p>
@@ -357,27 +362,27 @@
   const kwMatch = (s, kws) => { const t = (s.headline + " " + s.articles.map(a => a.title).join(" ")).toLowerCase(); return kws.some(k => new RegExp("(^|[^a-z])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(t)); };
 
   // ---------- clocks + weather
-  function buildNow() {
-    const box = $("now"); box.replaceChildren();
-    const wx = el("div", "chip wx"); wx.id = "wx"; wx.append(el("div", "ico", "·"), el("div")); wx.onclick = openWeather; box.append(wx);
-    CLOCKS.forEach(([city, tz]) => { const c = el("div", "chip clk"); c.dataset.tz = tz; c.dataset.city = city; box.append(c); });
-    tickClocks(); renderWeather();
-  }
+  const CITY_SHORT = { "Los Angeles": "LA", "London": "London", "New Delhi": "Delhi", "Tokyo": "Tokyo" };
+  function buildNow() { tickClocks(); }
   function tickClocks() {
-    const laDay = new Intl.DateTimeFormat("en-CA", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    document.querySelectorAll(".clk").forEach(c => {
-      const tz = c.dataset.tz, d = new Date();
-      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(d);
-      const hm = parts.filter(p => p.type !== "dayPeriod" && p.type !== "literal" || p.value === ":").map(p => p.value).join("");
-      const ap = (parts.find(p => p.type === "dayPeriod") || {}).value || "";
-      const hour = +new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hour12: false }).format(d) % 24;
-      const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-      const rel = day > laDay ? "Tomorrow" : day < laDay ? "Yesterday" : "Today";
-      const wd = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(d);
-      c.replaceChildren();
-      const top = el("div", "city"); top.append(el("span", null, c.dataset.city), el("span", null, hour >= 6 && hour < 18 ? "☀︎" : "☾"));
-      const tm = el("div", "tm tnum", hm); tm.append(el("small", null, ap));
-      c.append(top, tm, el("div", "day", `${rel} · ${wd}`));
+    const box = $("info"); if (!box) return;
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const ymd = (tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const today = ymd(here);
+    box.replaceChildren();
+    const dw = $("dw"); dw.replaceChildren();
+    dw.append(el("span", "dt", new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })));
+    const w = el("span"); w.id = "wxline"; dw.append(w); renderWeather();
+    CLOCKS.forEach(([city, tz], k) => {
+      if (k) box.append(el("i", "sep"));
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(new Date());
+      const hm = parts.filter(p => p.type === "hour" || p.type === "minute" || (p.type === "literal" && p.value === ":")).map(p => p.value).join("");
+      const ap = ((parts.find(p => p.type === "dayPeriod") || {}).value || "").toUpperCase();
+      const d = ymd(tz), sp = el("span"), tb = el("b", "tnum", hm);
+      tb.append(el("span", "ap-l", ap), el("span", "ap-s", ap.charAt(0).toLowerCase()));
+      sp.append(el("span", null, CITY_SHORT[city] || city), tb);
+      if (d !== today) sp.lastChild.append(el("sup", "d", d > today ? "+1" : "−1"));
+      box.append(sp);
     });
   }
   setInterval(tickClocks, 15000);
@@ -407,14 +412,13 @@
     renderWeather();
   }
   function renderWeather() {
-    const box = $("wx"); if (!box) return;
+    const box = $("wxline"); if (!box) return;
     box.replaceChildren();
-    if (!WXD || !WXD.j || !WXD.j.current) { box.append(el("div", "ico", "⛅"), el("div", "d", "Weather loading")); return; }
-    const c = WXD.j.current, d = WXD.j.daily, [ico, desc] = WX(c.weather_code, c.is_day);
-    const right = el("div");
-    right.append(el("div", "t tnum", Math.round(c.temperature_2m) + "°"), el("div", "d", `${desc} · ${WXD.place}\nH ${Math.round(d.temperature_2m_max[0])}°  L ${Math.round(d.temperature_2m_min[0])}°  ·  ${d.precipitation_probability_max[0] ?? 0}% rain`));
-    right.lastChild.style.whiteSpace = "pre-line";
-    box.append(el("div", "ico", ico), right);
+    const b = el("button", "wxb"); b.type = "button"; b.setAttribute("aria-label", "Weather details"); b.onclick = openWeather;
+    if (!WXD || !WXD.j || !WXD.j.current) { b.append(el("small", null, "Weather…")); box.append(b); return; }
+    const c = WXD.j.current, [ico, desc] = WX(c.weather_code, c.is_day);
+    b.title = desc; b.append(el("span", null, ico), el("b", "tnum", Math.round(c.temperature_2m) + "°"), el("small", "place", WXD.place === "My location" ? "" : "Santa Monica"));
+    box.append(b);
   }
   function openWeather() {
     if (!WXD || !WXD.j) return;
@@ -667,7 +671,7 @@
 
   function renderFoot() {
     const ok = DATA.sources.filter(s => s.ok).length;
-    $("foot").textContent = `A story only shows once enough independent newsrooms report it (local ${prefs.minLocal}+, everything else ${prefs.minBig}+). ${ok}/${DATA.sources.length} sources responded · ${DATA.article_count} articles checked.`;
+    $("foot").textContent = `Updated ${ago(DATA.generated)} ago. A story only shows once enough independent newsrooms report it (local ${prefs.minLocal}+, everything else ${prefs.minBig}+). ${ok}/${DATA.sources.length} sources responded · ${DATA.article_count} articles checked.`;
   }
 
   // ---------- sheets
