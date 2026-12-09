@@ -454,14 +454,15 @@ def _kw_hit(kw, text, low):
     return re.search(pat, low) is not None
 
 
-def story_regions(mem, cfg):
+def story_regions(mem, cfg, headline=None):
+    """A place tag needs the place in the lead headline or in 30%+ of the coverage, not one passing mention."""
     regions = cfg.get("regions", {})
     parents = cfg.get("region_parents", {})
-    text = " ".join(a["title"] for a in mem)
-    low = text.lower()
     found = set()
     for r, kws in regions.items():
-        if any(_kw_hit(k, text, low) for k in kws):
+        hit = lambda t: any(_kw_hit(k, t, t.lower()) for k in kws)
+        n = sum(1 for a in mem if hit(a["title"]))
+        if (headline and hit(headline)) or n * 10 >= 3 * len(mem):
             found.add(r)
     hints = {}
     for a in mem:
@@ -581,7 +582,7 @@ def build(config=None, log=print):
             "summary": summary,
             "summary_source": cfg["outlets"][desc_pool[0]["outlet"]]["name"] if desc_pool else "",
             "category": story_category(mem, cfg["categories"]),
-            "regions": story_regions(mem, cfg),
+            "regions": story_regions(mem, cfg, lead["title"]),
             "outlets": [{"key": o, "name": cfg["outlets"][o]["name"], "tier": cfg["outlets"][o]["tier"]} for o in outlets],
             "outlet_count": len(outlets),
             "wire_confirmed": any(cfg["outlets"][o]["tier"] == 1 for o in outlets),
