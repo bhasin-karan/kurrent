@@ -16,6 +16,7 @@ import math
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -48,10 +49,31 @@ def load_config(path=None):
         return json.load(f)
 
 
-def http_get(url, timeout=12, headers=None):
+import threading
+_google_gate = threading.Semaphore(2)  # Google News rate-limits bursts
+
+
+def _get(url, timeout, headers):
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def http_get(url, timeout=12, headers=None):
+    gate = _google_gate if "news.google.com" in url else None
+    for attempt in range(3):
+        try:
+            if gate:
+                with gate:
+                    data = _get(url, timeout, headers)
+                    time.sleep(0.8)
+                    return data
+            return _get(url, timeout, headers)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and attempt < 2:
+                time.sleep(4 * (attempt + 1))
+                continue
+            raise
 
 
 TAG_RE = re.compile(r"<[^>]+>")
