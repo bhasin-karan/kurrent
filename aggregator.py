@@ -229,6 +229,7 @@ def fetch_feed(feed, idx, max_age):
             "ts": ts,
             "via": "rss",
             "hint": feed.get("category"),
+            "region": feed.get("region"),
         })
     status["ok"] = True
     status["count"] = len(out)
@@ -446,6 +447,37 @@ def categorize(text, cats):
     return best
 
 
+def _kw_hit(kw, text, low):
+    pat = r"(?<![A-Za-z])" + re.escape(kw) + r"(?![A-Za-z])"
+    if any(ch.isupper() for ch in kw):
+        return re.search(pat, text) is not None
+    return re.search(pat, low) is not None
+
+
+def story_regions(mem, cfg):
+    regions = cfg.get("regions", {})
+    parents = cfg.get("region_parents", {})
+    text = " ".join(a["title"] for a in mem)
+    low = text.lower()
+    found = set()
+    for r, kws in regions.items():
+        if any(_kw_hit(k, text, low) for k in kws):
+            found.add(r)
+    hints = {}
+    for a in mem:
+        if a.get("region"):
+            hints[a["region"]] = hints.get(a["region"], 0) + 1
+    for r, n in hints.items():
+        if n * 2 >= len(mem):
+            found.add(r)
+    for r in list(found):
+        p = parents.get(r)
+        while p:
+            found.add(p)
+            p = parents.get(p)
+    return sorted(found)
+
+
 def story_category(mem, cats):
     """Section hints from the feeds win (a story in BBC Sport is sports); otherwise keywords decide."""
     hints = {}
@@ -549,6 +581,7 @@ def build(config=None, log=print):
             "summary": summary,
             "summary_source": cfg["outlets"][desc_pool[0]["outlet"]]["name"] if desc_pool else "",
             "category": story_category(mem, cfg["categories"]),
+            "regions": story_regions(mem, cfg),
             "outlets": [{"key": o, "name": cfg["outlets"][o]["name"], "tier": cfg["outlets"][o]["tier"]} for o in outlets],
             "outlet_count": len(outlets),
             "wire_confirmed": any(cfg["outlets"][o]["tier"] == 1 for o in outlets),
@@ -597,7 +630,16 @@ def build(config=None, log=print):
     linked = [p for p in reddit_posts if domain_of(p["link"]) and not domain_of(p["link"]).endswith(skip)]
     trending = sorted({p["permalink"]: p for p in linked}.values(), key=lambda p: -p["score"])[:12]
 
+    try:
+        import extras
+        extra = extras.fetch_all(cfg, log)
+    except Exception as e:
+        log(f"extras failed: {e}")
+        extra = {"markets": [], "sports": [], "facts": [], "status": [{"url": "extras", "outlet": "extras", "ok": False, "count": 0, "error": str(e)[:200]}]}
+    statuses += extra.pop("status", [])
+
     return {
+        **extra,
         "generated": now,
         "took_s": round(time.time() - t0, 1),
         "settings": st,

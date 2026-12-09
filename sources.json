@@ -246,6 +246,153 @@
       "domains": [
         "statnews.com"
       ]
+    },
+    "pti": {
+      "name": "PTI",
+      "tier": 1,
+      "domains": [
+        "ptinews.com"
+      ]
+    },
+    "indianexpress": {
+      "name": "Indian Express",
+      "tier": 2,
+      "domains": [
+        "indianexpress.com"
+      ]
+    },
+    "hindustantimes": {
+      "name": "Hindustan Times",
+      "tier": 2,
+      "domains": [
+        "hindustantimes.com"
+      ]
+    },
+    "ndtv": {
+      "name": "NDTV",
+      "tier": 2,
+      "domains": [
+        "ndtv.com"
+      ]
+    },
+    "theprint": {
+      "name": "ThePrint",
+      "tier": 2,
+      "domains": [
+        "theprint.in"
+      ]
+    },
+    "scroll": {
+      "name": "Scroll",
+      "tier": 2,
+      "domains": [
+        "scroll.in"
+      ]
+    },
+    "mint": {
+      "name": "Mint",
+      "tier": 2,
+      "domains": [
+        "livemint.com"
+      ]
+    },
+    "economictimes": {
+      "name": "Economic Times",
+      "tier": 2,
+      "domains": [
+        "economictimes.indiatimes.com"
+      ]
+    },
+    "businessstandard": {
+      "name": "Business Standard",
+      "tier": 2,
+      "domains": [
+        "business-standard.com"
+      ]
+    },
+    "toi": {
+      "name": "Times of India",
+      "tier": 3,
+      "domains": [
+        "timesofindia.indiatimes.com"
+      ]
+    },
+    "latimes": {
+      "name": "LA Times",
+      "tier": 2,
+      "domains": [
+        "latimes.com"
+      ]
+    },
+    "laist": {
+      "name": "LAist",
+      "tier": 2,
+      "domains": [
+        "laist.com"
+      ]
+    },
+    "calmatters": {
+      "name": "CalMatters",
+      "tier": 2,
+      "domains": [
+        "calmatters.org"
+      ]
+    },
+    "sfchronicle": {
+      "name": "SF Chronicle",
+      "tier": 2,
+      "domains": [
+        "sfchronicle.com"
+      ]
+    },
+    "kqed": {
+      "name": "KQED",
+      "tier": 2,
+      "domains": [
+        "kqed.org"
+      ]
+    },
+    "dailynews": {
+      "name": "LA Daily News",
+      "tier": 3,
+      "domains": [
+        "dailynews.com"
+      ]
+    },
+    "ktla": {
+      "name": "KTLA",
+      "tier": 3,
+      "domains": [
+        "ktla.com"
+      ]
+    },
+    "nbcla": {
+      "name": "NBC Los Angeles",
+      "tier": 3,
+      "domains": [
+        "nbclosangeles.com"
+      ]
+    },
+    "autosport": {
+      "name": "Autosport",
+      "tier": 3,
+      "domains": [
+        "autosport.com"
+      ]
+    },
+    "skysports": {
+      "name": "Sky Sports",
+      "tier": 2,
+      "domains": [
+        "skysports.com"
+      ]
+    },
+    "mlb": {
+      "name": "MLB.com",
+      "tier": 3,
+      "domains": [
+        "mlb.com"
+      ]
     }
   },
   "feeds": [
@@ -447,6 +594,109 @@
       "outlet": "npr",
       "url": "https://feeds.npr.org/1014/rss.xml",
       "category": "Politics"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=India+when:1d&hl=en-IN&gl=IN&ceid=IN:en",
+      "region": "India"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=Delhi+when:1d&hl=en-IN&gl=IN&ceid=IN:en",
+      "region": "Delhi"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=%22Los+Angeles%22+when:1d&hl=en-US&gl=US&ceid=US:en",
+      "region": "LA"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=California+when:1d&hl=en-US&gl=US&ceid=US:en",
+      "region": "California"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=Sensex+OR+Nifty+OR+Reliance+when:1d&hl=en-IN&gl=IN&ceid=IN:en",
+      "category": "Finance"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=Formula+1+when:2d&hl=en-US&gl=US&ceid=US:en",
+      "category": "Sports"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=%22Manchester+United%22+when:2d&hl=en-US&gl=US&ceid=US:en",
+      "category": "Sports"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/search?q=Dodgers+when:3d&hl=en-US&gl=US&ceid=US:en",
+      "category": "Sports"
+    },
+    {
+      "outlet": "thehindu",
+      "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+      "region": "India"
+    },
+    {
+      "outlet": "thehindu",
+      "url": "https://www.thehindu.com/news/cities/Delhi/feeder/default.rss",
+      "region": "Delhi"
+    },
+    {
+      "outlet": "indianexpress",
+      "url": "https://indianexpress.com/section/india/feed/",
+      "region": "India"
+    },
+    {
+      "outlet": "indianexpress",
+      "url": "https://indianexpress.com/section/cities/delhi/feed/",
+      "region": "Delhi"
+    },
+    {
+      "outlet": "hindustantimes",
+      "url": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
+      "region": "India"
+    },
+    {
+      "outlet": "hindustantimes",
+      "url": "https://www.hindustantimes.com/feeds/rss/cities/delhi-news/rssfeed.xml",
+      "region": "Delhi"
+    },
+    {
+      "outlet": "ndtv",
+      "url": "https://feeds.feedburner.com/ndtvnews-india-news",
+      "region": "India"
+    },
+    {
+      "outlet": "theprint",
+      "url": "https://theprint.in/feed/"
+    },
+    {
+      "outlet": "latimes",
+      "url": "https://www.latimes.com/california/rss2.0.xml",
+      "region": "California"
+    },
+    {
+      "outlet": "calmatters",
+      "url": "https://calmatters.org/feed/",
+      "region": "California"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/sport/formula1/rss.xml",
+      "category": "Sports"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml",
+      "category": "Sports"
     }
   ],
   "reddit": [
@@ -667,5 +917,202 @@
       "f1",
       "formula"
     ]
+  },
+  "regions": {
+    "Delhi": [
+      "delhi",
+      "new delhi",
+      "NCR",
+      "noida",
+      "gurugram",
+      "gurgaon",
+      "ghaziabad",
+      "faridabad",
+      "kejriwal",
+      "rekha gupta",
+      "yamuna",
+      "delhi police",
+      "delhi government",
+      "MCD"
+    ],
+    "India": [
+      "india",
+      "indian",
+      "indians",
+      "modi",
+      "BJP",
+      "lok sabha",
+      "rajya sabha",
+      "mumbai",
+      "bengaluru",
+      "bangalore",
+      "chennai",
+      "kolkata",
+      "hyderabad",
+      "pune",
+      "rupee",
+      "sensex",
+      "nifty",
+      "RBI",
+      "ISRO",
+      "kashmir",
+      "punjab",
+      "maharashtra",
+      "kerala",
+      "gujarat",
+      "uttar pradesh",
+      "bihar",
+      "tamil nadu",
+      "karnataka",
+      "adani",
+      "ambani",
+      "tata",
+      "infosys",
+      "rahul gandhi",
+      "jaishankar"
+    ],
+    "LA": [
+      "los angeles",
+      "L.A.",
+      "la county",
+      "santa monica",
+      "LAPD",
+      "LAUSD",
+      "pasadena",
+      "long beach",
+      "hollywood",
+      "malibu",
+      "burbank",
+      "glendale",
+      "inglewood",
+      "venice beach",
+      "palisades",
+      "altadena",
+      "Karen Bass"
+    ],
+    "California": [
+      "california",
+      "californian",
+      "californians",
+      "newsom",
+      "sacramento",
+      "san francisco",
+      "bay area",
+      "oakland",
+      "san diego",
+      "san jose",
+      "silicon valley",
+      "cal fire",
+      "orange county",
+      "fresno",
+      "berkeley",
+      "stanford"
+    ],
+    "USA": [
+      "US",
+      "U.S.",
+      "USA",
+      "america",
+      "american",
+      "americans",
+      "congress",
+      "senate",
+      "white house",
+      "trump",
+      "supreme court",
+      "federal",
+      "FBI",
+      "pentagon",
+      "republicans",
+      "democrats",
+      "washington",
+      "texas",
+      "florida",
+      "new york",
+      "chicago",
+      "biden",
+      "vance",
+      "Fed"
+    ]
+  },
+  "region_parents": {
+    "Delhi": "India",
+    "LA": "California",
+    "California": "USA"
+  },
+  "markets": [
+    {
+      "symbol": "^GSPC",
+      "name": "S&P 500",
+      "short": "S&P 500"
+    },
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "short": "AAPL"
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "name": "Reliance Industries",
+      "short": "RELIANCE"
+    },
+    {
+      "symbol": "^BSESN",
+      "name": "BSE Sensex",
+      "short": "SENSEX"
+    }
+  ],
+  "teams": [
+    {
+      "id": "dodgers",
+      "name": "LA Dodgers",
+      "short": "Dodgers",
+      "sport": "baseball",
+      "league": "mlb",
+      "espn_id": "19",
+      "color": "#3b82f6",
+      "keywords": [
+        "dodgers"
+      ]
+    },
+    {
+      "id": "mufc",
+      "name": "Manchester United",
+      "short": "Man United",
+      "sport": "soccer",
+      "league": "eng.1",
+      "espn_id": "360",
+      "color": "#ef4444",
+      "keywords": [
+        "manchester united",
+        "man united",
+        "man utd",
+        "old trafford"
+      ]
+    },
+    {
+      "id": "f1",
+      "name": "Formula 1",
+      "short": "F1",
+      "sport": "f1",
+      "color": "#f97316",
+      "keywords": [
+        "formula 1",
+        "formula one",
+        "f1",
+        "grand prix",
+        "verstappen",
+        "hamilton",
+        "norris",
+        "leclerc",
+        "piastri",
+        "russell"
+      ]
+    }
+  ],
+  "weather": {
+    "name": "Santa Monica",
+    "lat": 34.0195,
+    "lon": -118.4912
   }
 }
