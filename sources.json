@@ -1,0 +1,671 @@
+{
+  "settings": {
+    "min_outlets_default": 3,
+    "max_age_hours": 36,
+    "refresh_minutes": 10,
+    "similarity_threshold": 0.25,
+    "merge_threshold": 0.4
+  },
+  "outlets": {
+    "ap": {
+      "name": "AP",
+      "tier": 1,
+      "domains": [
+        "apnews.com"
+      ]
+    },
+    "reuters": {
+      "name": "Reuters",
+      "tier": 1,
+      "domains": [
+        "reuters.com"
+      ]
+    },
+    "afp": {
+      "name": "AFP",
+      "tier": 1,
+      "domains": [
+        "afp.com"
+      ]
+    },
+    "bbc": {
+      "name": "BBC",
+      "tier": 2,
+      "domains": [
+        "bbc.com",
+        "bbc.co.uk"
+      ]
+    },
+    "npr": {
+      "name": "NPR",
+      "tier": 2,
+      "domains": [
+        "npr.org"
+      ]
+    },
+    "pbs": {
+      "name": "PBS NewsHour",
+      "tier": 2,
+      "domains": [
+        "pbs.org"
+      ]
+    },
+    "guardian": {
+      "name": "The Guardian",
+      "tier": 2,
+      "domains": [
+        "theguardian.com"
+      ]
+    },
+    "nyt": {
+      "name": "New York Times",
+      "tier": 2,
+      "domains": [
+        "nytimes.com"
+      ]
+    },
+    "wapo": {
+      "name": "Washington Post",
+      "tier": 2,
+      "domains": [
+        "washingtonpost.com"
+      ]
+    },
+    "wsj": {
+      "name": "WSJ",
+      "tier": 2,
+      "domains": [
+        "wsj.com"
+      ]
+    },
+    "ft": {
+      "name": "Financial Times",
+      "tier": 2,
+      "domains": [
+        "ft.com"
+      ]
+    },
+    "bloomberg": {
+      "name": "Bloomberg",
+      "tier": 2,
+      "domains": [
+        "bloomberg.com"
+      ]
+    },
+    "economist": {
+      "name": "The Economist",
+      "tier": 2,
+      "domains": [
+        "economist.com"
+      ]
+    },
+    "aljazeera": {
+      "name": "Al Jazeera",
+      "tier": 2,
+      "domains": [
+        "aljazeera.com"
+      ]
+    },
+    "dw": {
+      "name": "DW",
+      "tier": 2,
+      "domains": [
+        "dw.com"
+      ]
+    },
+    "france24": {
+      "name": "France 24",
+      "tier": 2,
+      "domains": [
+        "france24.com"
+      ]
+    },
+    "cnbc": {
+      "name": "CNBC",
+      "tier": 2,
+      "domains": [
+        "cnbc.com"
+      ]
+    },
+    "abc": {
+      "name": "ABC News",
+      "tier": 2,
+      "domains": [
+        "abcnews.go.com"
+      ]
+    },
+    "cbs": {
+      "name": "CBS News",
+      "tier": 2,
+      "domains": [
+        "cbsnews.com"
+      ]
+    },
+    "nbc": {
+      "name": "NBC News",
+      "tier": 2,
+      "domains": [
+        "nbcnews.com"
+      ]
+    },
+    "axios": {
+      "name": "Axios",
+      "tier": 2,
+      "domains": [
+        "axios.com"
+      ]
+    },
+    "politico": {
+      "name": "Politico",
+      "tier": 2,
+      "domains": [
+        "politico.com",
+        "politico.eu"
+      ]
+    },
+    "sky": {
+      "name": "Sky News",
+      "tier": 2,
+      "domains": [
+        "news.sky.com"
+      ]
+    },
+    "scmp": {
+      "name": "SCMP",
+      "tier": 2,
+      "domains": [
+        "scmp.com"
+      ]
+    },
+    "thehindu": {
+      "name": "The Hindu",
+      "tier": 2,
+      "domains": [
+        "thehindu.com"
+      ]
+    },
+    "nikkei": {
+      "name": "Nikkei Asia",
+      "tier": 2,
+      "domains": [
+        "asia.nikkei.com"
+      ]
+    },
+    "arstechnica": {
+      "name": "Ars Technica",
+      "tier": 3,
+      "domains": [
+        "arstechnica.com"
+      ]
+    },
+    "theverge": {
+      "name": "The Verge",
+      "tier": 3,
+      "domains": [
+        "theverge.com"
+      ]
+    },
+    "nature": {
+      "name": "Nature",
+      "tier": 2,
+      "domains": [
+        "nature.com"
+      ]
+    },
+    "science": {
+      "name": "Science",
+      "tier": 2,
+      "domains": [
+        "science.org"
+      ]
+    },
+    "espn": {
+      "name": "ESPN",
+      "tier": 2,
+      "domains": [
+        "espn.com"
+      ]
+    },
+    "athletic": {
+      "name": "The Athletic",
+      "tier": 2,
+      "domains": [
+        "theathletic.com"
+      ]
+    },
+    "marketwatch": {
+      "name": "MarketWatch",
+      "tier": 3,
+      "domains": [
+        "marketwatch.com"
+      ]
+    },
+    "stat": {
+      "name": "STAT",
+      "tier": 2,
+      "domains": [
+        "statnews.com"
+      ]
+    }
+  },
+  "feeds": [
+    {
+      "outlet": "ap",
+      "url": "https://news.google.com/rss/search?q=when:1d+site:apnews.com&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "outlet": "reuters",
+      "url": "https://news.google.com/rss/search?q=when:1d+site:reuters.com&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml"
+    },
+    {
+      "outlet": "npr",
+      "url": "https://feeds.npr.org/1001/rss.xml"
+    },
+    {
+      "outlet": "npr",
+      "url": "https://feeds.npr.org/1004/rss.xml"
+    },
+    {
+      "outlet": "pbs",
+      "url": "https://www.pbs.org/newshour/feeds/rss/headlines"
+    },
+    {
+      "outlet": "guardian",
+      "url": "https://www.theguardian.com/world/rss"
+    },
+    {
+      "outlet": "guardian",
+      "url": "https://www.theguardian.com/us-news/rss"
+    },
+    {
+      "outlet": "nyt",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
+    },
+    {
+      "outlet": "nyt",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+    },
+    {
+      "outlet": "wapo",
+      "url": "https://feeds.washingtonpost.com/rss/world"
+    },
+    {
+      "outlet": "aljazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml"
+    },
+    {
+      "outlet": "dw",
+      "url": "https://rss.dw.com/rdf/rss-en-all"
+    },
+    {
+      "outlet": "france24",
+      "url": "https://www.france24.com/en/rss"
+    },
+    {
+      "outlet": "cnbc",
+      "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html"
+    },
+    {
+      "outlet": "abc",
+      "url": "https://abcnews.go.com/abcnews/topstories"
+    },
+    {
+      "outlet": "cbs",
+      "url": "https://www.cbsnews.com/latest/rss/main"
+    },
+    {
+      "outlet": "sky",
+      "url": "https://feeds.skynews.com/feeds/rss/world.xml"
+    },
+    {
+      "outlet": "axios",
+      "url": "https://api.axios.com/feed/"
+    },
+    {
+      "outlet": "scmp",
+      "url": "https://www.scmp.com/rss/91/feed"
+    },
+    {
+      "outlet": "thehindu",
+      "url": "https://www.thehindu.com/news/international/feeder/default.rss"
+    },
+    {
+      "outlet": "arstechnica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "category": "Tech"
+    },
+    {
+      "outlet": "theverge",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "category": "Tech"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
+      "category": "Finance"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
+      "category": "Tech"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en",
+      "category": "Science"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-US&gl=US&ceid=US:en",
+      "category": "Sports"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-US&gl=US&ceid=US:en",
+      "category": "Health"
+    },
+    {
+      "outlet": "*",
+      "url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+      "category": "Sports"
+    },
+    {
+      "outlet": "espn",
+      "url": "https://www.espn.com/espn/rss/news",
+      "category": "Sports"
+    },
+    {
+      "outlet": "guardian",
+      "url": "https://www.theguardian.com/sport/rss",
+      "category": "Sports"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+      "category": "Finance"
+    },
+    {
+      "outlet": "guardian",
+      "url": "https://www.theguardian.com/business/rss",
+      "category": "Finance"
+    },
+    {
+      "outlet": "cnbc",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "category": "Finance"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "category": "Tech"
+    },
+    {
+      "outlet": "bbc",
+      "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+    },
+    {
+      "outlet": "guardian",
+      "url": "https://www.theguardian.com/environment/rss",
+      "category": "Climate"
+    },
+    {
+      "outlet": "npr",
+      "url": "https://feeds.npr.org/1128/rss.xml",
+      "category": "Health"
+    },
+    {
+      "outlet": "stat",
+      "url": "https://www.statnews.com/feed/",
+      "category": "Health"
+    },
+    {
+      "outlet": "politico",
+      "url": "https://rss.politico.com/politics-news.xml",
+      "category": "Politics"
+    },
+    {
+      "outlet": "npr",
+      "url": "https://feeds.npr.org/1014/rss.xml",
+      "category": "Politics"
+    }
+  ],
+  "reddit": [
+    "worldnews",
+    "news",
+    "politics",
+    "geopolitics",
+    "economics",
+    "business",
+    "technology",
+    "science",
+    "sports",
+    "soccer",
+    "nba",
+    "nfl"
+  ],
+  "categories": {
+    "Geopolitics": [
+      "war",
+      "ukraine",
+      "russia",
+      "gaza",
+      "israel",
+      "hamas",
+      "hezbollah",
+      "iran",
+      "china",
+      "taiwan",
+      "north korea",
+      "nato",
+      "sanctions",
+      "missile",
+      "strike",
+      "strikes",
+      "troops",
+      "military",
+      "ceasefire",
+      "summit",
+      "diplomat",
+      "diplomatic",
+      "border",
+      "refugees",
+      "coup",
+      "drone",
+      "invasion",
+      "talks",
+      "un",
+      "eu",
+      "kremlin",
+      "beijing",
+      "putin",
+      "zelensky",
+      "netanyahu",
+      "xi"
+    ],
+    "Politics": [
+      "election",
+      "congress",
+      "senate",
+      "house",
+      "lawmakers",
+      "white house",
+      "supreme court",
+      "governor",
+      "campaign",
+      "democrats",
+      "republicans",
+      "bill",
+      "legislation",
+      "parliament",
+      "prime minister",
+      "vote",
+      "voters",
+      "trump",
+      "administration",
+      "court",
+      "judge",
+      "impeachment",
+      "poll"
+    ],
+    "Finance": [
+      "stocks",
+      "market",
+      "markets",
+      "economy",
+      "inflation",
+      "fed",
+      "rates",
+      "earnings",
+      "shares",
+      "tariff",
+      "tariffs",
+      "trade",
+      "bank",
+      "banks",
+      "oil",
+      "prices",
+      "jobs",
+      "gdp",
+      "merger",
+      "acquisition",
+      "ipo",
+      "dow",
+      "nasdaq",
+      "s&p",
+      "bitcoin",
+      "crypto",
+      "recession",
+      "treasury",
+      "dollar"
+    ],
+    "Tech": [
+      "ai",
+      "apple",
+      "google",
+      "microsoft",
+      "openai",
+      "anthropic",
+      "chip",
+      "chips",
+      "nvidia",
+      "software",
+      "cyber",
+      "hack",
+      "hackers",
+      "meta",
+      "tesla",
+      "iphone",
+      "startup",
+      "robot",
+      "quantum",
+      "semiconductor",
+      "spacex",
+      "amazon"
+    ],
+    "Science": [
+      "nasa",
+      "space",
+      "study",
+      "scientists",
+      "research",
+      "rocket",
+      "species",
+      "telescope",
+      "physics",
+      "mars",
+      "moon",
+      "fossil",
+      "astronomers",
+      "discovery"
+    ],
+    "Health": [
+      "health",
+      "virus",
+      "vaccine",
+      "disease",
+      "outbreak",
+      "hospital",
+      "fda",
+      "cdc",
+      "cancer",
+      "drug",
+      "medicine",
+      "flu",
+      "covid",
+      "patients",
+      "who",
+      "measles",
+      "doctors"
+    ],
+    "Climate": [
+      "climate",
+      "emissions",
+      "warming",
+      "wildfire",
+      "wildfires",
+      "hurricane",
+      "storm",
+      "flood",
+      "flooding",
+      "drought",
+      "heatwave",
+      "heat wave",
+      "earthquake",
+      "tsunami",
+      "volcano",
+      "tornado",
+      "cyclone",
+      "typhoon",
+      "cop"
+    ],
+    "Sports": [
+      "cup",
+      "league",
+      "match",
+      "championship",
+      "olympic",
+      "olympics",
+      "nba",
+      "nfl",
+      "mlb",
+      "nhl",
+      "fifa",
+      "tournament",
+      "coach",
+      "premier league",
+      "world cup",
+      "goal",
+      "season",
+      "playoffs",
+      "quarterback",
+      "striker",
+      "dodgers",
+      "lakers",
+      "manchester",
+      "united",
+      "grand slam",
+      "f1",
+      "formula"
+    ]
+  }
+}

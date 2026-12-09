@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Current">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Current</title>
+<style>
+  :root {
+    --bg: #0b0b0d; --surface: #151518; --surface-2: #1d1d21; --line: rgba(255,255,255,.08);
+    --text: #f2f2f7; --text-2: #a1a1aa; --text-3: #6e6e78; --live: #ff453a; --wire: #64a8ff;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+    --pad: 16px;
+  }
+  @media (min-width: 700px) { :root { --pad: 24px; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased;
+         -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+  body.locked { overflow: hidden; }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; }
+
+  /* ---------- top: banner + ticker */
+  .top { position: sticky; top: 0; z-index: 10; background: rgba(11,11,13,.82);
+         -webkit-backdrop-filter: saturate(160%) blur(20px); backdrop-filter: saturate(160%) blur(20px);
+         border-bottom: 1px solid var(--line); padding-top: var(--sat); }
+  .banner { display: flex; align-items: center; gap: 10px; height: 48px;
+            padding: 0 calc(var(--pad) + var(--sar)) 0 calc(var(--pad) + var(--sal)); }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 21px/1 var(--round); letter-spacing: -.02em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 rgba(255,69,58,.6); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,69,58,.55); } 70% { box-shadow: 0 0 0 8px rgba(255,69,58,0); } 100% { box-shadow: 0 0 0 0 rgba(255,69,58,0); } }
+  .status { font-size: 12px; color: var(--text-3); margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grow { flex: 1; }
+  .iconbtn { width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; flex: none; }
+  .iconbtn:active { transform: scale(.94); }
+  .iconbtn svg { width: 18px; height: 18px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .iconbtn.spin svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ticker { position: relative; overflow: hidden; height: 36px; border-top: 1px solid var(--line);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+  .track { display: inline-flex; white-space: nowrap; height: 100%; align-items: center; will-change: transform; animation: tick var(--dur, 80s) linear infinite; }
+  .ticker.paused .track { animation-play-state: paused; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .tk { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 18px; font-size: 14px; border: 0; background: none; cursor: pointer; color: var(--text); }
+  .tk .c { font: 700 10px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; }
+  .tk .n { color: var(--text-3); font-size: 12px; }
+  .tk::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); margin-left: 18px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { overflow-x: auto; scrollbar-width: none; } .ticker::-webkit-scrollbar { display: none; }
+    .track { animation: none; } .dot { animation: none; }
+  }
+
+  /* ---------- tiles */
+  main { padding: 16px calc(var(--pad) + var(--sar)) calc(28px + var(--sab)) calc(var(--pad) + var(--sal)); max-width: 1400px; margin: 0 auto; }
+  .tiles { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 700px)  { .tiles { grid-template-columns: repeat(2, 1fr); gap: 16px; } .tile.L { grid-column: span 2; } }
+  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+
+  .tile { --accent: #f2f2f7; position: relative; background: var(--surface); border-radius: 22px; overflow: hidden;
+          display: flex; flex-direction: column; height: 236px; border: 1px solid var(--line); isolation: isolate; }
+  .tile.L { height: 300px; }
+  @media (min-width: 700px) { .tile { height: 260px; } .tile.L { height: 320px; } }
+  .tile::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+                  background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
+  .tile.flash { animation: flash 1.4s ease; }
+  @keyframes flash { 0%, 100% { border-color: var(--line); } 30% { border-color: var(--accent); } }
+  .th { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
+  .th .lab { font: 700 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  .th .new { font: 700 9px/1 var(--sans); letter-spacing: .08em; color: #000; background: var(--accent); padding: 3px 5px; border-radius: 4px; }
+  .th .pos { margin-left: auto; font: 12px var(--round); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .stage { position: relative; flex: 1; touch-action: pan-y; cursor: pointer; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .slide { position: absolute; inset: 0; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  .slide.in-next { animation: inNext .45s cubic-bezier(.2,.8,.2,1); }
+  .slide.in-prev { animation: inPrev .45s cubic-bezier(.2,.8,.2,1); }
+  .slide.out-next { animation: outNext .35s ease forwards; }
+  .slide.out-prev { animation: outPrev .35s ease forwards; }
+  @keyframes inNext { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes inPrev { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes outNext { to { transform: translateX(-28px); opacity: 0; } }
+  @keyframes outPrev { to { transform: translateX(28px); opacity: 0; } }
+  .hl { font: 650 20px/1.2 var(--serif); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; letter-spacing: -.005em; }
+  .tile.L .hl { font-size: 24px; }
+  @media (min-width: 700px) { .tile.L .hl { font-size: 28px; -webkit-line-clamp: 2; } }
+  .sm { font-size: 14px; line-height: 1.4; color: var(--text-2); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile.L .sm { -webkit-line-clamp: 3; font-size: 15px; }
+  .tile.S .sm { display: none; }
+  .meta { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); padding-bottom: 4px; min-width: 0; }
+  .outs { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
+  .o { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+  .o.t1 { background: color-mix(in srgb, var(--wire) 22%, transparent); color: var(--wire); }
+  .meta .sep { flex: none; }
+  .meta .time { white-space: nowrap; flex: none; margin-left: auto; }
+
+  .tf { display: flex; align-items: center; gap: 10px; padding: 8px 16px 12px; }
+  .dots { display: flex; gap: 5px; }
+  .dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: rgba(255,255,255,.18); cursor: pointer; transition: width .25s, background .25s; }
+  .dots button.on { width: 16px; background: var(--accent); }
+  .prog { flex: 1; height: 2px; background: rgba(255,255,255,.07); border-radius: 1px; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--accent); opacity: .7; }
+  .tile.empty, .tile.empty.L { height: 120px; }
+  .tile.one .tf { visibility: hidden; }
+  .tile.empty .stage { display: grid; place-items: center; cursor: default; color: var(--text-3); font-size: 14px; text-align: center; padding: 0 24px; }
+
+  .addtile { border: 1.5px dashed rgba(255,255,255,.14); background: none; border-radius: 22px; min-height: 90px; color: var(--text-2); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .addtile:active { background: var(--surface); }
+  .foot { text-align: center; font-size: 12px; color: var(--text-3); margin-top: 22px; line-height: 1.6; }
+
+  .skel { height: 236px; border-radius: 22px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sh 1.3s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  /* ---------- sheets */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; background: var(--surface); border-radius: 22px 22px 0 0;
+           max-height: calc(100% - var(--sat) - 24px); display: flex; flex-direction: column; transform: translateY(105%);
+           transition: transform .35s cubic-bezier(.2,.8,.2,1); border: 1px solid var(--line); border-bottom: 0; }
+  .sheet.on { transform: none; }
+  @media (min-width: 700px) {
+    .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: min(640px, calc(100% - 48px)); max-height: min(82vh, 820px);
+             border-radius: 22px; border-bottom: 1px solid var(--line); transform: translate(-50%, -46%) scale(.98); opacity: 0; pointer-events: none;
+             transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+    .sheet.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+  }
+  .sh-head { flex: none; padding: 8px 18px 6px; position: relative; touch-action: none; }
+  .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); margin: 0 auto 8px; }
+  @media (min-width: 700px) { .grab { display: none; } .sh-head { padding-top: 16px; } }
+  .sh-head .row { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+  .sh-head h3 { margin: 0; font: 700 17px var(--sans); }
+  .sh-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 18px calc(24px + var(--sab)); }
+  .kick { font: 700 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .09em; }
+  .sh-body h2 { font: 650 26px/1.18 var(--serif); margin: 10px 0 10px; }
+  .sh-body .lede { font-size: 16px; line-height: 1.5; color: var(--text-2); margin: 0 0 6px; }
+  .sh-body .via { font-size: 12px; color: var(--text-3); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .fact { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+  .fact.w { color: var(--wire); }
+  .sec { font: 700 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 24px 0 6px; }
+  .row-link { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row-link:active { opacity: .6; }
+  .row-link .who { flex: none; width: 78px; font: 700 11px/1.35 var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); padding-top: 2px; }
+  .row-link .who.t1 { color: var(--wire); }
+  .row-link .what { flex: 1; min-width: 0; }
+  .row-link .t { font: 500 16px/1.3 var(--serif); }
+  .row-link .s { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .row-link .arr { flex: none; color: var(--text-3); padding-top: 2px; }
+
+  /* customize */
+  .crow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .crow .ctrls { flex-basis: 100%; display: flex; align-items: center; gap: 8px; padding-left: 20px; }
+  .crow.off .ctrls { opacity: .35; }
+  @media (min-width: 700px) { .crow { flex-wrap: nowrap; } .crow .ctrls { flex-basis: auto; padding-left: 0; order: 2; } .crow .switch { order: 3; } }
+  .crow .sw-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .crow .nm { flex: 1; font-size: 16px; min-width: 0; }
+  .crow .nm small { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .mv { width: 34px; height: 34px; border: 0; border-radius: 10px; background: var(--surface-2); cursor: pointer; display: grid; place-items: center; }
+  .mv:disabled { opacity: .25; }
+  .mv svg { width: 16px; height: 16px; stroke: var(--text); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 2px; flex: none; }
+  .seg button { border: 0; background: none; padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; min-width: 36px; }
+  .seg button.on { background: #3a3a40; color: var(--text); }
+  .switch { position: relative; width: 51px; height: 31px; flex: none; }
+  .switch input { appearance: none; -webkit-appearance: none; margin: 0; width: 100%; height: 100%; border-radius: 16px; background: #39393d; cursor: pointer; transition: background .2s; }
+  .switch input:checked { background: #30d158; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; pointer-events: none; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .switch:has(input:checked)::after { transform: translateX(20px); }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); min-height: 56px; }
+  .setting .nm { font-size: 16px; }
+  .setting .nm small { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .done { border: 0; background: var(--text); color: #000; font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; cursor: pointer; margin-left: auto; }
+  .linkbtn { border: 0; background: none; color: var(--text-3); font-size: 14px; padding: 16px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="banner">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>Current</div>
+    <div class="status" id="status">Loading</div>
+    <div class="grow"></div>
+    <button class="iconbtn" id="refresh" type="button" aria-label="Refresh">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="iconbtn" id="customize" type="button" aria-label="Customize tiles">
+      <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </div>
+  <div class="ticker" id="ticker" aria-label="Top headlines"><div class="track" id="track"></div></div>
+</div>
+
+<main>
+  <div class="tiles" id="tiles">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="story" role="dialog" aria-modal="true" aria-label="Story">
+  <div class="sh-head"><div class="grab"></div>
+    <div class="row"><span class="kick" id="st-kick"></span><div class="grow"></div>
+      <button class="iconbtn" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </div>
+  <div class="sh-body" id="st-body"></div>
+</section>
+
+<section class="sheet" id="custom" role="dialog" aria-modal="true" aria-label="Customize">
+  <div class="sh-head"><div class="grab"></div>
+    <div class="row"><h3>Your tiles</h3><button class="done" data-close type="button">Done</button></div>
+  </div>
+  <div class="sh-body" id="cu-body"></div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null;
+  const ago = (ts) => { const s = Math.max(0, Date.now() / 1000 - ts);
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + "m"; if (s < 86400) return Math.round(s / 3600) + "h"; return Math.round(s / 86400) + "d"; };
+  const fmtN = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n);
+  const svg = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); return s; };
+
+  // ---------- interests
+  const CATS = [
+    { id: "Top",         label: "Top Stories",        color: "#f2f2f7", hint: "Biggest stories across everything" },
+    { id: "Geopolitics", label: "Geopolitics",        color: "#ff6b5b", hint: "Wars, diplomacy, global power" },
+    { id: "Finance",     label: "Finance",            color: "#30d158", hint: "Markets, economy, companies" },
+    { id: "Sports",      label: "Sports",             color: "#ff9f0a", hint: "Scores, transfers, leagues" },
+    { id: "Tech",        label: "Tech",               color: "#64d2ff", hint: "AI, gadgets, big tech" },
+    { id: "Politics",    label: "Politics",           color: "#bf5af2", hint: "Elections, government, courts" },
+    { id: "Climate",     label: "Climate & Disasters",color: "#66d4a0", hint: "Weather, climate, quakes" },
+    { id: "Science",     label: "Science",            color: "#ffd60a", hint: "Space, research, discoveries" },
+    { id: "Health",      label: "Health",             color: "#ff6fa5", hint: "Medicine, outbreaks, policy" },
+    { id: "World",       label: "Around the World",   color: "#98989f", hint: "Everything else that's confirmed" },
+  ];
+  const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+  const DEFAULT_ON = ["Top", "Geopolitics", "Finance", "Sports", "Tech", "Politics", "Climate"];
+  const SPEEDS = { off: 0, slow: 14000, normal: 9000, fast: 6000 };
+
+  const prefs = { tiles: CATS.map(c => ({ id: c.id, on: DEFAULT_ON.includes(c.id), size: c.id === "Top" ? "L" : "M" })), min: 3, wire: false, speed: "normal" };
+  try {
+    const saved = JSON.parse(localStorage.getItem("current.prefs") || "null");
+    if (saved) {
+      Object.assign(prefs, { min: saved.min ?? 3, wire: !!saved.wire, speed: saved.speed in SPEEDS ? saved.speed : "normal" });
+      const known = (saved.tiles || []).filter(t => CAT[t.id]);
+      CATS.forEach(c => { if (!known.find(t => t.id === c.id)) known.push({ id: c.id, on: false, size: "M" }); });
+      prefs.tiles = known;
+    }
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem("current.prefs", JSON.stringify(prefs)); } catch (e) {} };
+
+  // ---------- data
+  let DATA = null, building = false, lastError = null;
+  const firstSeen = new Map();   // story id -> ms when this page first saw it
+  let firstLoad = true;
+
+  // Local server: /api/news. Hosted (GitHub Pages): data.json rebuilt by a scheduled job.
+  let hosted = false;
+  async function getPayload(force) {
+    if (!hosted) {
+      try {
+        const r = await fetch("api/news" + (force ? "?refresh=1" : ""), { cache: "no-store" });
+        if (r.ok && (r.headers.get("content-type") || "").includes("json")) return await r.json();
+      } catch (e) {}
+      hosted = true;
+    }
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    return await r.json();
+  }
+
+  async function load(force) {
+    if (force) { building = true; renderStatus(); }
+    try {
+      const p = await getPayload(force);
+      if (hosted) p.building = false;
+      building = p.building; lastError = p.error;
+      if (p.data && (!DATA || p.data.generated !== DATA.generated)) {
+        const now = Date.now();
+        p.data.stories.forEach(s => { if (!firstSeen.has(s.id)) firstSeen.set(s.id, firstLoad ? 0 : now); });
+        firstLoad = false;
+        DATA = p.data; renderAll();
+      }
+    } catch (e) { lastError = "Can't reach the server"; }
+    renderStatus();
+    if (building || !DATA) setTimeout(() => load(false), 2500);
+  }
+  $("refresh").onclick = () => load(true);
+  setInterval(() => load(false), 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
+
+  function renderStatus() {
+    const b = $("refresh"); b.classList.toggle("spin", building);
+    let t = building ? "Updating" : lastError && !DATA ? lastError : DATA ? "Updated " + ago(DATA.generated) + " ago" : "Loading";
+    $("status").textContent = t;
+  }
+  setInterval(renderStatus, 30000);
+
+  const qualifying = () => !DATA ? [] : DATA.stories.filter(s => s.outlet_count >= prefs.min && (!prefs.wire || s.wire_confirmed));
+  const storiesFor = (id) => { const q = qualifying(); return (id === "Top" ? q : q.filter(s => s.category === id)).slice(0, id === "Top" ? 8 : 6); };
+  const isNew = (s) => { const t = firstSeen.get(s.id); return t && Date.now() - t < 20 * 60 * 1000; };
+
+  function renderAll() { renderTicker(); renderTiles(); renderStatus(); renderFoot(); }
+
+  // ---------- ticker
+  function renderTicker() {
+    const track = $("track"); track.replaceChildren();
+    const top = qualifying().slice(0, 14);
+    if (!top.length) { track.append(el("span", "tk", "Waiting for stories that clear the bar")); track.style.animation = "none"; return; }
+    track.style.animation = "";
+    const make = () => top.forEach(s => {
+      const c = CAT[s.category] || CAT.World;
+      const b = el("button", "tk"); b.type = "button";
+      const cat = el("span", "c", c.id === "World" ? "World" : c.label.split(" ")[0]); cat.style.color = c.color;
+      b.append(cat, el("span", null, s.headline), el("span", "n", s.outlet_count + " outlets"));
+      b.onclick = () => openStory(s);
+      track.append(b);
+    });
+    make(); make(); // doubled for a seamless loop
+    requestAnimationFrame(() => { const w = track.scrollWidth / 2; track.style.setProperty("--dur", Math.max(30, w / 45) + "s"); });
+  }
+  const tick = $("ticker");
+  ["pointerdown", "mouseenter"].forEach(ev => tick.addEventListener(ev, () => tick.classList.add("paused")));
+  ["pointerup", "pointercancel", "mouseleave"].forEach(ev => tick.addEventListener(ev, () => setTimeout(() => tick.classList.remove("paused"), ev === "mouseleave" ? 0 : 1500)));
+
+  // ---------- smart tiles
+  const tiles = new Map(); // id -> state
+  let paused = false;
+
+  function renderTiles() {
+    const box = $("tiles"); box.replaceChildren();
+    // tiles with nothing confirmed drop to the end so they don't leave gaps
+    const active = prefs.tiles.filter(t => t.on).sort((a, b) => (storiesFor(a.id).length ? 0 : 1) - (storiesFor(b.id).length ? 0 : 1));
+    active.forEach((pt, i) => {
+      const cat = CAT[pt.id];
+      const stories = storiesFor(pt.id);
+      let st = tiles.get(pt.id);
+      const prevId = st && st.stories[st.idx] ? st.stories[st.idx].id : null;
+      const hadIds = st ? new Set(st.stories.map(s => s.id)) : null;
+      st = st || { elapsed: -i * 1300, idx: 0 };
+      st.stories = stories; st.size = pt.size;
+      const keep = prevId ? stories.findIndex(s => s.id === prevId) : -1;
+      st.idx = keep >= 0 ? keep : 0;
+      st.fresh = hadIds ? stories.some(s => !hadIds.has(s.id)) : false;
+      tiles.set(pt.id, st);
+      box.append(buildTile(cat, st));
+    });
+    for (const id of [...tiles.keys()]) if (!active.find(t => t.id === id)) tiles.delete(id);
+    const add = el("button", "addtile"); add.type = "button";
+    add.append(el("span", null, "+"), el("span", null, "Add or rearrange tiles"));
+    add.onclick = openCustom; box.append(add);
+  }
+
+  function buildTile(cat, st) {
+    const t = el("article", "tile " + (st.size || "M")); t.style.setProperty("--accent", cat.color);
+    if (st.fresh) t.classList.add("flash");
+    st.el = t;
+    const h = el("header", "th");
+    h.append(el("span", "lab", cat.label));
+    st.newBadge = el("span", "new", "NEW"); h.append(st.newBadge);
+    st.pos = el("span", "pos"); h.append(st.pos);
+    const stage = el("div", "stage"); st.stage = stage;
+    t.append(h, stage);
+    if (!st.stories.length) {
+      t.classList.add("empty");
+      stage.textContent = `Nothing in ${cat.label} is confirmed by ${prefs.min}+ outlets right now.`;
+      st.newBadge.hidden = true; st.pos.textContent = "";
+      return t;
+    }
+    if (st.stories.length < 2) t.classList.add("one");
+    const f = el("footer", "tf");
+    st.dots = el("div", "dots");
+    st.stories.forEach((s, i) => { const d = el("button"); d.type = "button"; d.setAttribute("aria-label", "Story " + (i + 1));
+      d.onclick = (e) => { e.stopPropagation(); go(st, i, i > st.idx ? 1 : -1, true); }; st.dots.append(d); });
+    const prog = el("div", "prog"); st.bar = el("i"); prog.append(st.bar);
+    f.append(st.dots, prog); t.append(f);
+    attachGestures(st);
+    showSlide(st, 0);
+    return t;
+  }
+
+  function slideFor(s, size) {
+    const sl = el("div", "slide");
+    sl.append(el("h3", "hl", s.headline));
+    if (s.summary) sl.append(el("p", "sm", s.summary));
+    const meta = el("div", "meta"), outs = el("div", "outs");
+    const seen = new Set();
+    s.outlets.slice().sort((a, b) => a.tier - b.tier).forEach(o => { if (seen.has(o.key)) return; seen.add(o.key); outs.append(el("span", "o" + (o.tier === 1 ? " t1" : ""), o.name)); });
+    meta.append(outs);
+    const extra = [];
+    if (s.reddit_score) extra.push("▲" + fmtN(s.reddit_score));
+    if (s.x_count != null) extra.push(fmtN(s.x_count) + " on X");
+    extra.push(ago(s.newest));
+    meta.append(el("span", "time", extra.join(" · ")));
+    sl.append(meta);
+    return sl;
+  }
+
+  function showSlide(st, dir) {
+    const s = st.stories[st.idx];
+    const next = slideFor(s, st.size);
+    const old = st.stage.querySelector(".slide:not(.out-next):not(.out-prev)");
+    if (old && dir) { old.classList.add(dir > 0 ? "out-next" : "out-prev"); setTimeout(() => old.remove(), 360); }
+    else if (old) old.remove();
+    if (dir) next.classList.add(dir > 0 ? "in-next" : "in-prev");
+    st.stage.append(next);
+    st.pos.textContent = (st.idx + 1) + "/" + st.stories.length;
+    st.newBadge.hidden = !isNew(s);
+    [...st.dots.children].forEach((d, i) => d.classList.toggle("on", i === st.idx));
+    if (st.bar) st.bar.style.width = "0%";
+  }
+
+  function go(st, i, dir, byUser) {
+    if (!st.stories.length) return;
+    st.idx = (i + st.stories.length) % st.stories.length;
+    st.elapsed = 0;
+    if (byUser) st.holdUntil = Date.now() + 12000; // let the reader read
+    showSlide(st, dir);
+  }
+
+  function attachGestures(st) {
+    let x0 = 0, y0 = 0, down = false;
+    st.stage.addEventListener("pointerdown", (e) => { down = true; x0 = e.clientX; y0 = e.clientY; st.touching = true; st.swiped = false; });
+    const end = (e) => {
+      if (!down) return; down = false; st.touching = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.swiped = true; go(st, st.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1, true); }
+    };
+    st.stage.addEventListener("pointerup", end);
+    st.stage.addEventListener("pointercancel", end);
+    st.stage.addEventListener("pointerleave", () => { st.touching = false; });
+    st.stage.addEventListener("click", () => { if (st.swiped) { st.swiped = false; return; } openStory(st.stories[st.idx]); });
+  }
+
+  // one clock drives every tile
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(200, now - last); last = now;
+    const period = SPEEDS[prefs.speed];
+    if (period && !paused && !document.hidden) {
+      tiles.forEach(st => {
+        if (!st.bar || st.stories.length < 2 || st.touching || (st.holdUntil && Date.now() < st.holdUntil)) return;
+        st.elapsed += dt;
+        if (st.elapsed >= period) go(st, st.idx + 1, 1, false);
+        st.bar.style.width = Math.max(0, Math.min(100, st.elapsed / period * 100)) + "%";
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function renderFoot() {
+    if (!DATA) return;
+    const ok = DATA.sources.filter(s => s.ok).length;
+    $("foot").textContent = `Stories appear only when ${prefs.min}+ independent newsrooms report them${prefs.wire ? " and a wire service (AP, Reuters, AFP) is one of them" : ""}. ` +
+      `Reddit and X affect ranking, never confirmation. ${ok}/${DATA.sources.length} sources responded · ${DATA.article_count} articles checked.`;
+  }
+
+  // ---------- sheets
+  let openSheet = null;
+  function show(id) {
+    openSheet = $(id); openSheet.classList.add("on"); $("scrim").classList.add("on");
+    document.body.classList.add("locked"); paused = true; openSheet.querySelector(".sh-body").scrollTop = 0;
+  }
+  function hide() {
+    if (!openSheet) return;
+    openSheet.style.transform = ""; openSheet.classList.remove("on"); $("scrim").classList.remove("on");
+    document.body.classList.remove("locked"); paused = false; openSheet = null;
+  }
+  $("scrim").onclick = hide;
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = hide);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  // drag down to dismiss (phones)
+  document.querySelectorAll(".sh-head").forEach(h => {
+    let y0 = null, sheet = h.parentElement;
+    h.addEventListener("pointerdown", (e) => { if (window.innerWidth >= 700 || e.target.closest("button")) return; y0 = e.clientY; sheet.style.transition = "none"; h.setPointerCapture(e.pointerId); });
+    h.addEventListener("pointermove", (e) => { if (y0 == null) return; const dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; });
+    const up = (e) => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; sheet.style.transition = ""; sheet.style.transform = "";
+      if (dy > 110) hide(); };
+    h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+
+  function linkRow(url, who, whoCls, title, sub) {
+    const u = safeUrl(url); const a = el(u ? "a" : "div", "row-link");
+    if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    const w = el("div", "who" + (whoCls ? " " + whoCls : ""), who), body = el("div", "what");
+    body.append(el("div", "t", title)); if (sub) body.append(el("div", "s", sub));
+    a.append(w, body); if (u) a.append(el("span", "arr", "↗"));
+    return a;
+  }
+
+  function openStory(s) {
+    const c = CAT[s.category] || CAT.World;
+    const k = $("st-kick"); k.textContent = c.label; k.style.color = c.color;
+    const b = $("st-body"); b.replaceChildren();
+    b.append(el("h2", null, s.headline));
+    if (s.summary) { const p = el("p", "lede", s.summary); b.append(p); if (s.summary_source) b.append(el("div", "via", "Summary via " + s.summary_source)); }
+    const facts = el("div", "facts");
+    facts.append(el("span", "fact", s.outlet_count + " independent outlets"));
+    if (s.wire_confirmed) facts.append(el("span", "fact w", "Wire confirmed"));
+    facts.append(el("span", "fact", "First seen " + ago(s.first_seen) + " ago"));
+    if (s.reddit_score) facts.append(el("span", "fact", "▲ " + fmtN(s.reddit_score) + " on Reddit"));
+    if (s.x_count != null) facts.append(el("span", "fact", fmtN(s.x_count) + " posts on X"));
+    b.append(facts);
+    b.append(el("div", "sec", "Read the coverage"));
+    s.articles.forEach(a => b.append(linkRow(a.url, a.outlet_name, a.tier === 1 ? "t1" : "", a.title, ago(a.ts) + " ago" + (a.via === "reddit" ? " · found via Reddit" : ""))));
+    if (s.reddit && s.reddit.length) {
+      b.append(el("div", "sec", "Discussion"));
+      s.reddit.forEach(p => b.append(linkRow(p.permalink, "r/" + p.sub, "", p.title, `▲ ${fmtN(p.score)} · ${fmtN(p.comments)} comments`)));
+    }
+    show("story");
+  }
+
+  // ---------- customize
+  function seg(options, value, onPick) {
+    const s = el("div", "seg");
+    options.forEach(([v, label]) => { const b = el("button", v === value ? "on" : "", label); b.type = "button";
+      b.onclick = () => { onPick(v); [...s.children].forEach(x => x.classList.toggle("on", x === b)); }; s.append(b); });
+    return s;
+  }
+  function moveBtn(d, disabled, fn, label) { const b = el("button", "mv"); b.type = "button"; b.disabled = disabled; b.setAttribute("aria-label", label);
+    const s = svg(d); b.append(s); b.onclick = fn; return b; }
+
+  function renderCustom() {
+    const b = $("cu-body"); b.replaceChildren();
+    b.append(el("div", "sec", "Interests · tap to show, arrows to reorder"));
+    prefs.tiles.forEach((t, i) => {
+      const c = CAT[t.id]; const r = el("div", "crow");
+      const dot = el("span", "sw-dot"); dot.style.background = c.color;
+      const nm = el("div", "nm", c.label); nm.append(el("small", null, c.hint));
+      const up = moveBtn("M6 15l6-6 6 6", i === 0, () => { [prefs.tiles[i - 1], prefs.tiles[i]] = [prefs.tiles[i], prefs.tiles[i - 1]]; changed(); }, "Move up");
+      const dn = moveBtn("M6 9l6 6 6-6", i === prefs.tiles.length - 1, () => { [prefs.tiles[i + 1], prefs.tiles[i]] = [prefs.tiles[i], prefs.tiles[i + 1]]; changed(); }, "Move down");
+      const size = seg([["S", "S"], ["M", "M"], ["L", "L"]], t.size, (v) => { t.size = v; changed(false); });
+      const sw = el("label", "switch"); const cb = el("input"); cb.type = "checkbox"; cb.checked = t.on; cb.setAttribute("aria-label", "Show " + c.label);
+      cb.onchange = () => { t.on = cb.checked; changed(false); }; sw.append(cb);
+      const ctr = el("div", "ctrls"); ctr.append(size, el("span", "grow"), up, dn);
+      r.append(dot, nm, sw, ctr); if (!t.on) r.classList.add("off"); b.append(r);
+    });
+
+    b.append(el("div", "sec", "What counts as news"));
+    const s1 = el("div", "setting"), n1 = el("div", "nm", "Minimum outlets"); n1.append(el("small", null, "Independent newsrooms that must report a story"));
+    s1.append(n1, seg([[2, "2"], [3, "3"], [4, "4"], [5, "5"]], prefs.min, (v) => { prefs.min = v; changed(false); })); b.append(s1);
+    const s2 = el("div", "setting"), n2 = el("div", "nm", "Require a wire service"); n2.append(el("small", null, "AP, Reuters or AFP must be among them"));
+    const sw2 = el("label", "switch"); const cb2 = el("input"); cb2.type = "checkbox"; cb2.checked = prefs.wire; cb2.onchange = () => { prefs.wire = cb2.checked; changed(false); }; sw2.append(cb2);
+    s2.append(n2, sw2); b.append(s2);
+    const s3 = el("div", "setting"), n3 = el("div", "nm", "Tile rotation"); n3.append(el("small", null, "How often tiles flip to the next story"));
+    s3.append(n3, seg([["off", "Off"], ["slow", "Slow"], ["normal", "Med"], ["fast", "Fast"]], prefs.speed, (v) => { prefs.speed = v; changed(false); })); b.append(s3);
+
+    const reset = el("button", "linkbtn", "Reset to defaults"); reset.type = "button";
+    reset.onclick = () => { try { localStorage.removeItem("current.prefs"); } catch (e) {} location.reload(); };
+    b.append(reset);
+  }
+  function changed(rerenderSheet = true) { save(); if (rerenderSheet) renderCustom(); if (DATA) renderAll(); }
+  function openCustom() { renderCustom(); show("custom"); }
+  $("customize").onclick = openCustom;
+
+  load(false);
+})();
+</script>
+</body>
+</html>
