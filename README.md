@@ -15,7 +15,7 @@ The Mac has to be awake with `server.py` running for the phone to load it. The f
 
 ## What's on it
 
-- **Top line:** date, Santa Monica weather (or your location) and clocks for LA, London, Delhi and Tokyo, with +1 or −1 when a city is on another day. Tap the weather for the 6-day forecast.
+- **Top line:** date, Santa Monica weather (or your location) and clocks for Santa Monica, Delhi and London, with +1 or −1 when a city is on another day. Tap the weather for the 6-day forecast.
 - **Markets:** S&P 500, Apple, Reliance, Sensex with today's move. Tap for day and 52-week ranges plus market headlines. Quotes come from Yahoo Finance and can be up to 15 minutes old.
 - **Sports:** Dodgers and Man United (last result, next game, Premier League table) and F1 (next race, last winner, standings). Scores from ESPN.
 - **News:** Top Global, India, Delhi, USA, California, Los Angeles. Local tiles need 2+ outlets, everything else 3+ (adjustable).

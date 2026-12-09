@@ -46,7 +46,8 @@
   sup.d { font-size: 9px; font-weight: 700; color: var(--text-3); margin-left: 1px; }
   .status { display: none; }
   .ap-s { display: none; }
-  @media (max-width: 520px) { .dw .place { display: none; } .ap-l { display: none; } .ap-s { display: inline; } .brand { font-size: 20px; } }
+  @media (max-width: 520px) { .brand { font-size: 20px; } }
+  @media (max-width: 380px) { .ap-l { display: none; } .ap-s { display: inline; } }
   @media (max-width: 360px) { .info { font-size: 11px; } .info i.sep { display: none; } .dw .dt { display: none; } }
   @media (min-width: 600px) { .status { display: block; } .info { justify-content: flex-start; } .info i.sep { margin: 0 10px; } }
   @media (min-width: 980px) {
@@ -306,7 +307,7 @@
   const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
   const SECTIONS = ["Markets", "Sports", "News", "Your interests", "Fun fact"];
   const SPEEDS = { off: 0, slow: 14000, normal: 9000, fast: 6000 };
-  const CLOCKS = [["Los Angeles", "America/Los_Angeles"], ["London", "Europe/London"], ["New Delhi", "Asia/Kolkata"], ["Tokyo", "Asia/Tokyo"]];
+  const CLOCKS = [["Santa Monica", "America/Los_Angeles"], ["Delhi", "Asia/Kolkata"], ["London", "Europe/London"]];
 
   const prefs = { items: ITEMS.map(i => ({ id: i.id, on: true, size: i.size || "M" })), minBig: 3, minLocal: 2, wire: false, speed: "normal", wxGeo: false };
   try {
@@ -362,7 +363,7 @@
   const kwMatch = (s, kws) => { const t = (s.headline + " " + s.articles.map(a => a.title).join(" ")).toLowerCase(); return kws.some(k => new RegExp("(^|[^a-z])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(t)); };
 
   // ---------- clocks + weather
-  const CITY_SHORT = { "Los Angeles": "LA", "London": "London", "New Delhi": "Delhi", "Tokyo": "Tokyo" };
+  const CITY_SHORT = {};
   function buildNow() { tickClocks(); }
   function tickClocks() {
     const box = $("info"); if (!box) return;
@@ -417,7 +418,7 @@
     const b = el("button", "wxb"); b.type = "button"; b.setAttribute("aria-label", "Weather details"); b.onclick = openWeather;
     if (!WXD || !WXD.j || !WXD.j.current) { b.append(el("small", null, "Weather…")); box.append(b); return; }
     const c = WXD.j.current, [ico, desc] = WX(c.weather_code, c.is_day);
-    b.title = desc; b.append(el("span", null, ico), el("b", "tnum", Math.round(c.temperature_2m) + "°"), el("small", "place", WXD.place === "My location" ? "" : "Santa Monica"));
+    b.title = desc; b.append(el("span", null, ico), el("b", "tnum", Math.round(c.temperature_2m) + "°"), el("small", "place", ""));
     box.append(b);
   }
   function openWeather() {
